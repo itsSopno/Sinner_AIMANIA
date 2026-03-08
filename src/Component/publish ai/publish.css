@@ -1,14 +1,14 @@
-.label {
-  font-weight: bold;
+/* Cleaned and updated for Industrial Theme */
+.industrial-input {
+  transition: all 0.3s cubic-bezier(0.19, 1, 0.22, 1);
 }
 
-input,
-textarea {
-  transition: .2s ease;
+.industrial-input:focus {
+  background: rgba(208, 255, 0, 0.03) !important;
+  border-bottom-color: #d0ff00 !important;
 }
 
-input:focus,
-textarea:focus {
-  transform: scale(1.03);
-  background: #e8ffb8 !important;
+.vertical-text {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
 }

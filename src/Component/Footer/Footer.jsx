@@ -12,7 +12,7 @@ const Footer = () => {
   };
 
   return (
-    <footer className="w-full font-sans text-white border-t border-white/5 pt-20 pb-10">
+    <footer className="w-full bg-[#080808] font-sans text-white border-t border-white/5 pt-20 pb-10">
       <div className="w-full px-6 md:px-16 lg:px-24">
         
         {/* MAIN FOOTER GRID */}

@@ -28,6 +28,7 @@ const AuthProvider = ({ children }) => {
   const loginUser = async (email, password) => {
     try {
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
+      const user = userCredential.user
       toast.success("Login successful!");
       return userCredential;
     } catch (error) {
@@ -40,6 +41,23 @@ const AuthProvider = ({ children }) => {
     const provider = new GoogleAuthProvider();
     try {
       const userCredential = await signInWithPopup(auth, provider);
+      const user = userCredential.user;
+      const userData = {
+        email: user.email,
+        name: user.displayName,
+        photoURL: user.photoURL,
+        uid: user.uid
+      }
+      const res = await fetch("https://server-3-smoky.vercel.app/data", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(userData)
+      });
+
+      const data = await res.json();
+      console.log(data)
       toast.success("Google login successful!");
       return userCredential;
     } catch (error) {
@@ -75,7 +93,7 @@ const AuthProvider = ({ children }) => {
         if (!res.ok) throw new Error("Failed to fetch buyer data");
         const data = await res.json();
         setBuyerData(data);
-      
+
       } catch (err) {
         toast.error(err.message || "Error loading buyer data");
       } finally {
@@ -94,7 +112,7 @@ const AuthProvider = ({ children }) => {
         if (!res.ok) throw new Error("Failed to fetch models");
         const data = await res.json();
         setModelData(data);
-      
+
       } catch (err) {
         toast.error(err.message || "Error loading models");
       } finally {
