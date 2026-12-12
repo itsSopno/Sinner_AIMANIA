@@ -1,124 +1,122 @@
-import React, { useContext, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useContext, useEffect, useState } from "react";
 import { NavLink, Link } from "react-router";
 import Allmenu from "../Allmenu/Allmenu";
 import { AuthContext } from "../../../Authcontext";
 
+const focusInset =
+  "outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#d0ff00]";
+
+const sectionLabel = "px-3 mb-2 text-[13px] leading-5 text-[#85858b]";
+
 const Sidebar = () => {
   const { logout } = useContext(AuthContext);
-  const [isActive, setIsActive] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
+
+  // Close the mobile drawer with Escape.
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e) => {
+      if (e.key === "Escape") setIsOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isOpen]);
+
+  // Close the drawer after following a link.
+  const handleNavClick = (e) => {
+    if (e.target.closest("a")) setIsOpen(false);
+  };
 
   return (
     <>
-      {/* 1. Mobile Terminal Header */}
-      <div className="md:hidden flex items-center justify-between px-6 py-5 bg-[#080808] border-b border-white/10 sticky top-0 z-50 font-sans">
-        <div className="flex items-center gap-2">
-          <div className="w-1.5 h-1.5 bg-[#d0ff00]" />
-          <span className="text-white font-black tracking-tighter text-sm uppercase">AI MANIA_</span>
-        </div>
-        <button
-          onClick={() => setIsActive(!isActive)}
-          className="text-[9px] font-black tracking-[0.2em] uppercase text-[#d0ff00] border border-[#d0ff00]/40 px-4 py-2 hover:bg-[#d0ff00] hover:text-black transition-all"
+      {/* Mobile header */}
+      <div className="md:hidden sticky top-0 z-50 h-14 flex items-center justify-between px-4 bg-[#0f0f10] border-b border-white/[0.08] font-sans">
+        <Link
+          to="/"
+          className={`rounded-sm text-lg leading-none font-semibold text-[#ededed] ${focusInset}`}
         >
-          {isActive ? "[ Close ]" : "[ Menu ]"}
+          AIMANIA
+        </Link>
+        <button
+          type="button"
+          onClick={() => setIsOpen(!isOpen)}
+          aria-expanded={isOpen}
+          aria-controls="dashboard-nav"
+          className={`h-9 px-3 rounded-lg bg-white/[0.06] border border-white/[0.08] text-sm text-[#ededed] transition-colors duration-150 hover:bg-white/10 ${focusInset}`}
+        >
+          {isOpen ? "Close" : "Menu"}
         </button>
       </div>
 
-      <AnimatePresence>
-        {(isActive || window.innerWidth > 768) && (
-          <motion.aside
-            initial={{ x: -300 }}
-            animate={{ x: 0 }}
-            exit={{ x: -300 }}
-            transition={{ duration: 0.5, ease: [0.19, 1, 0.22, 1] }}
-            className="fixed left-0 top-0 z-40 w-72 h-screen bg-[#080808] border-r border-white/10 flex flex-col md:sticky"
+      <aside
+        id="dashboard-nav"
+        className={`fixed left-0 top-14 z-40 w-64 h-[calc(100dvh-3.5rem)] flex flex-col bg-[#0f0f10] border-r border-white/[0.08] font-sans
+          transition-[transform,visibility] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none
+          md:sticky md:top-0 md:h-screen md:translate-x-0 md:visible
+          ${isOpen ? "translate-x-0 visible" : "-translate-x-full invisible"}`}
+      >
+        {/* Brand (desktop only, the mobile header carries it) */}
+        <div className="hidden md:block px-6 py-5 border-b border-white/[0.08]">
+          <Link to="/" className={`block rounded-sm ${focusInset}`}>
+            <span className="block text-xl leading-none font-semibold text-[#ededed]">AIMANIA</span>
+            <span className="block mt-2 text-[13px] leading-5 text-[#85858b]">Dashboard</span>
+          </Link>
+        </div>
+
+        {/* Navigation */}
+        <div
+          className="flex-grow overflow-y-auto px-3 py-6 custom-scrollbar space-y-6"
+          onClick={handleNavClick}
+        >
+          <div>
+            <p className={sectionLabel}>Manage</p>
+            <div className="flex flex-col gap-0.5">
+              <Allmenu />
+            </div>
+          </div>
+
+          <div>
+            <p className={sectionLabel}>Account</p>
+            <NavLink
+              to="/Dashboard/profile"
+              className={({ isActive }) =>
+                `flex items-center h-9 px-3 rounded-lg text-sm transition-colors duration-150 ${focusInset} ${isActive
+                  ? "bg-white/[0.06] text-[#ededed]"
+                  : "text-[#a1a1a6] hover:text-[#ededed] hover:bg-white/[0.04]"
+                }`
+              }
+            >
+              Profile
+            </NavLink>
+          </div>
+        </div>
+
+        {/* Footer actions */}
+        <div className="border-t border-white/[0.08] p-3 space-y-1">
+          <Link
+            to="/"
+            className={`flex items-center h-9 px-3 rounded-lg text-sm text-[#a1a1a6] transition-colors duration-150 hover:text-[#ededed] hover:bg-white/[0.04] ${focusInset}`}
           >
-            {/* 2. Brand Section: Industrial Style */}
-            <div className="h-32 flex flex-col justify-center px-8 border-b border-white/5 bg-white/[0.01]">
-              <Link to="/" className="group">
-                <h1 className="text-2xl font-black text-white tracking-tighter uppercase leading-none">
-                  AI<span className="text-[#d0ff00] italic">MANIA®</span>
-                </h1>
-                <p className="text-[8px] font-mono text-gray-600 mt-2 tracking-[0.4em] uppercase">
-                  Admin Terminal v2.0
-                </p>
-              </Link>
-            </div>
+            Back to site
+          </Link>
 
-            {/* 3. Navigation: Technical Grid Look */}
-            <div className="flex-grow overflow-y-auto px-4 py-8 custom-scrollbar space-y-12">
+          <button
+            type="button"
+            onClick={() => logout()}
+            className={`flex items-center w-full h-9 px-3 rounded-lg text-sm text-[#a1a1a6] transition-colors duration-150 hover:text-[#ededed] hover:bg-white/[0.04] ${focusInset}`}
+          >
+            Log out
+          </button>
+        </div>
+      </aside>
 
-              {/* Category: Management */}
-              <div>
-                <div className="flex items-center gap-3 px-4 mb-6">
-                  <span className="text-[9px] font-black text-gray-500 uppercase tracking-[0.4em]">Core Ops</span>
-                  <div className="h-[1px] flex-grow bg-white/5" />
-                </div>
-                <div className="flex flex-col gap-1">
-                  <Allmenu />
-                </div>
-              </div>
-
-              {/* Category: Settings */}
-              <div>
-                <div className="flex items-center gap-3 px-4 mb-6">
-                  <span className="text-[9px] font-black text-gray-500 uppercase tracking-[0.4em]">Identity</span>
-                  <div className="h-[1px] flex-grow bg-white/5" />
-                </div>
-                <NavLink
-                  to="/Dashboard/profile"
-                  className={({ isActive }) => `
-                    relative group flex items-center px-4 py-4 text-[10px] font-black tracking-[0.2em] uppercase transition-all
-                    ${isActive ? 'text-[#d0ff00] bg-[#d0ff00]/5' : 'text-gray-500 hover:text-white hover:bg-white/[0.02]'}
-                  `}
-                >
-                  {({ isActive }) => (
-                    <>
-                      {isActive && <div className="absolute left-0 w-[2px] h-full bg-[#d0ff00]" />}
-                      Profile Configuration_
-                    </>
-                  )}
-                </NavLink>
-              </div>
-
-            </div>
-
-            {/* 4. Footer Section: Destructive Actions */}
-            <div className="mt-auto border-t border-white/10 p-4 space-y-2 bg-white/[0.01]">
-              <Link
-                to="/"
-                className="flex items-center justify-between px-4 py-4 text-[9px] font-black tracking-widest text-gray-400 hover:text-[#d0ff00] border border-transparent hover:border-[#d0ff00]/20 transition-all uppercase"
-              >
-                Return to Network
-                <span>↗</span>
-              </Link>
-
-              <button
-                onClick={logout}
-                className="w-full py-5 text-[10px] font-black tracking-[0.3em] uppercase bg-transparent hover:bg-red-500 text-red-500 hover:text-white border border-red-500/20 transition-all duration-300 group"
-              >
-                [ End Session ]
-              </button>
-
-              <div className="pt-2 text-center">
-                <span className="text-[7px] font-mono text-gray-700 tracking-[0.5em] uppercase">Auth_Stable // Encrypted</span>
-              </div>
-            </div>
-
-          </motion.aside>
-        )}
-      </AnimatePresence>
-
-      {/* 5. Mobile Backdrop: Brutalist Blur */}
-      {isActive && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          onClick={() => setIsActive(false)}
-          className="fixed inset-0 bg-black/90 backdrop-blur-md z-30 md:hidden"
-        />
-      )}
+      {/* Mobile backdrop */}
+      <div
+        onClick={() => setIsOpen(false)}
+        aria-hidden="true"
+        className={`fixed inset-0 z-30 bg-black/60 md:hidden transition-opacity duration-300 motion-reduce:transition-none ${isOpen ? "opacity-100" : "opacity-0 pointer-events-none"
+          }`}
+      />
     </>
   );
 };
