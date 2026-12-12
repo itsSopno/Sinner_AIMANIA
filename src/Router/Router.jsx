@@ -5,7 +5,7 @@ import Body from "../body/Body";
 import Model from "../Component/Model/Model";
 import Profile from "../Component/Profile/Profile";
 import Login from "../Component/Login/Login";
-import Publish from "../Component/publish ai/publish";
+import Publish from "../Component/publish ai/Publish";
 import PrivateRout from "../privaterout";
 import EditModel from "../Component/Edit/Edit";
 import ModelDetail from "../Component/ModelCard/Modeldetail";

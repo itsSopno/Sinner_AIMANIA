@@ -11,7 +11,7 @@ import HomeSections from "../Component/House/HomeSections";
 import Model2nd from "../Component/2nd model/Model2nd";
 import About from "../Component/About us/About";
 import PrivacyTerms from "../Component/PrivacyTerms/PrivacyTerms";
-import "./app.css"
+import "./App.css"
 import KymaHero from "../Component/Kyma/kyma";
 import HistorySection from "../History/History";
 import AgenticSection from "../Component/AgenticSection/Agentic";
