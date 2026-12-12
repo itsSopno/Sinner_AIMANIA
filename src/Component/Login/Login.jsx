@@ -1,14 +1,19 @@
 
-
-import React, { useContext, useState } from 'react';
+import { useContext, useState } from 'react';
 import { AuthContext } from '../../Authcontext';
 import { useNavigate, Link, useLocation } from 'react-router';
-import { motion } from 'framer-motion';
 import { toast } from 'react-toastify';
+
+const focusRing =
+  'outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d0ff00]';
+
+const input =
+  `h-11 w-full rounded-lg bg-white/[0.04] border border-white/[0.08] px-4 text-base text-[#ededed] placeholder:text-[#85858b] transition-colors duration-150 hover:bg-white/[0.06] ${focusRing}`;
 
 const Login = () => {
   const { loginUser, loginWithGoogle } = useContext(AuthContext);
-  const [loading, setLoading] = useState(false);
+  const [pending, setPending] = useState(null); // 'email' | 'google' | null
+  const loading = pending !== null;
 
   const navigate = useNavigate();
   const location = useLocation();
@@ -18,137 +23,119 @@ const Login = () => {
     e.preventDefault();
     const email = e.target.email.value;
     const password = e.target.password.value;
-    setLoading(true);
+    setPending('email');
     try {
       await loginUser(email, password);
-      toast.success("ACCESS GRANTED");
+      toast.success("Logged in");
       navigate(from, { replace: true });
     } catch (err) {
-      toast.error("IDENTIFICATION FAILED");
+      toast.error("Couldn't log in. Check your email and password.");
     } finally {
-      setLoading(false);
+      setPending(null);
     }
   };
 
   const handleGoogleLogin = async () => {
-    setLoading(true);
+    setPending('google');
     try {
       await loginWithGoogle();
-      toast.success("ACCESS GRANTED");
+      toast.success("Logged in");
       navigate(from, { replace: true });
     } catch (err) {
-      toast.error("IDENTIFICATION FAILED");
+      toast.error("Couldn't log in with Google. Try again.");
     } finally {
-      setLoading(false);
+      setPending(null);
     }
   };
 
   return (
-    <section className="min-h-screen w-full bg-[#f4f4e8] font-sans flex flex-col lg:flex-row overflow-hidden text-black">
-
-      {/* LEFT SIDE: Brand Impact */}
-      <div className="flex-1 relative flex flex-col justify-between p-10 md:p-16 border-r border-black/10">
-        <div className="flex items-center gap-3">
-          <div className="w-2 h-2 bg-[#d0ff00]" />
-          <span className="text-[10px] font-mono font-bold tracking-[0.5em] uppercase text-gray-500">
-            System Auth v2.0
-          </span>
-        </div>
-
-        <motion.div
-          initial={{ x: -20, opacity: 0 }}
-          animate={{ x: 0, opacity: 1 }}
-          transition={{ duration: 0.8 }}
+    <section className="min-h-screen w-full bg-[#141415] font-sans text-[#ededed] flex flex-col lg:flex-row">
+      {/* Left: brand */}
+      <div className="flex-1 flex flex-col justify-end gap-4 bg-[#0f0f10] border-b lg:border-b-0 lg:border-r border-white/[0.08] px-6 py-12 md:px-12 lg:p-16">
+        <p className="max-w-sm text-lg leading-7 text-[#a1a1a6]">
+          A marketplace for AI models.
+        </p>
+        <div
+          className="humane-font text-[clamp(4rem,9vw,10rem)] leading-[0.9] tracking-[-0.03em]"
+          aria-hidden="true"
         >
-          <h1 className="text-7xl md:text-[9vw] font-sans font-black leading-[0.8] tracking-tighter uppercase mb-6">
-            AI <br />
-            <span className="text-[#d0ff00] italic humane-font font-light">MANIA..</span>
-          </h1>
-          <p className="text-gray-500 font-mono text-xs uppercase tracking-widest max-w-xs">
-            Enter your credentials to synchronize with the neural network.
-          </p>
-        </motion.div>
-
-        <div className="text-[9px] font-mono text-gray-700 uppercase tracking-widest">
-          Node ID: 882-KYMA // Security Level: 04
+          AIMANIA
         </div>
       </div>
 
-      {/* RIGHT SIDE: Terminal Form */}
-      <div className="flex-1 flex items-center justify-center p-6 md:p-20 relative">
-        {/* Technical Background Grid */}
-        <div className="absolute inset-0 opacity-[0.03] pointer-events-none">
-          <div className="h-full w-[1px] bg-black absolute left-1/3" />
-          <div className="h-full w-[1px] bg-black absolute left-2/3" />
-          <div className="w-full h-[1px] bg-black absolute top-1/2" />
-        </div>
+      {/* Right: form */}
+      <div className="flex-1 flex items-center justify-center px-6 py-16 md:px-12 lg:p-16">
+        <div className="w-full max-w-md">
+          <h1 className="text-3xl leading-[1.15] font-medium mb-8">Log in</h1>
 
-        <motion.div
-          className="w-full max-w-md z-10"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-        >
-          <form onSubmit={handleEmailLogin} className="space-y-8">
-            <div className="group relative border-b border-black/10 focus-within:border-[#d0ff00] transition-colors">
-              <label className="block text-[10px] font-black uppercase tracking-[0.3em] text-gray-500 mb-2 group-focus-within:text-[#d0ff00]">
-                Email Address_
+          <form onSubmit={handleEmailLogin} className="space-y-5">
+            <div className="space-y-2">
+              <label htmlFor="login-email" className="block text-sm text-[#a1a1a6]">
+                Email
               </label>
               <input
+                id="login-email"
                 name="email"
                 type="email"
+                autoComplete="email"
                 required
-                className="w-full bg-transparent py-4 outline-none text-xl font-bold tracking-tight text-white placeholder:text-gray-800"
-                placeholder="USER@NETWORK.COM"
+                placeholder="name@example.com"
+                className={input}
               />
             </div>
 
-            <div className="group relative border-b border-white/10 focus-within:border-[#d0ff00] transition-colors">
-              <div className="flex justify-between items-center mb-2">
-                <label className="block text-[10px] font-black uppercase tracking-[0.3em] text-gray-500 group-focus-within:text-[#d0ff00]">
-                  Security Key_
+            <div className="space-y-2">
+              <div className="flex justify-between items-center">
+                <label htmlFor="login-password" className="block text-sm text-[#a1a1a6]">
+                  Password
                 </label>
-                <Link to="/forgot-password" title="Recover Access" className="text-[9px] text-gray-600 hover:text-white uppercase tracking-widest transition-colors">
-                  Lost Access?
+                <Link
+                  to="/forgot-password"
+                  className={`rounded-sm text-[13px] text-[#a1a1a6] transition-colors duration-150 hover:text-[#ededed] ${focusRing}`}
+                >
+                  Forgot password?
                 </Link>
               </div>
               <input
+                id="login-password"
                 name="password"
                 type="password"
+                autoComplete="current-password"
                 required
-                className="w-full bg-transparent py-4 outline-none text-xl font-bold tracking-tight text-white placeholder:text-gray-800"
-                placeholder="••••••••"
+                className={input}
               />
             </div>
 
-            <div className="flex flex-col gap-4 pt-6">
+            <div className="flex flex-col gap-3 pt-3">
               <button
+                type="submit"
                 disabled={loading}
-                className="group relative flex items-center justify-between border border-[#d0ff00] p-6 hover:bg-[#d0ff00] transition-all duration-500"
+                className={`h-11 rounded-lg bg-[#ededed] text-[#141415] text-sm font-medium transition-[color,background-color,transform] duration-150 hover:bg-white active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed ${focusRing}`}
               >
-                <span className="text-xs font-black uppercase tracking-[0.4em] text-[#d0ff00] group-hover:text-black">
-                  {loading ? "Verifying..." : "Initialize Session"}
-                </span>
-                <div className="w-2 h-2 bg-[#d0ff00] group-hover:bg-black transition-colors" />
+                {pending === 'email' ? "Logging in" : "Log in"}
               </button>
 
               <button
                 type="button"
                 onClick={handleGoogleLogin}
                 disabled={loading}
-                className="flex items-center justify-center gap-4 border border-white/10 p-6 text-[10px] font-sans font-bold uppercase tracking-widest hover:bg-white/5 transition-colors"
+                className={`h-11 rounded-lg bg-white/[0.06] border border-white/[0.08] text-sm text-[#ededed] transition-colors duration-150 hover:bg-white/10 disabled:opacity-60 disabled:cursor-not-allowed ${focusRing}`}
               >
-                {loading ? "Verifying..." : "Continue with Google Network"}
+                {pending === 'google' ? "Logging in" : "Continue with Google"}
               </button>
             </div>
           </form>
 
-          <p className="mt-12 text-center text-[10px] font-bold uppercase tracking-[0.2em] text-gray-600">
-            Unauthorized access is logged. {" "}
-            <Link to="/register" className="text-white hover:text-[#d0ff00] underline underline-offset-4">
-              Create New Identity
+          <p className="mt-8 text-sm text-[#a1a1a6]">
+            No account yet?{" "}
+            <Link
+              to="/register"
+              className={`rounded-sm text-[#ededed] underline underline-offset-4 transition-colors duration-150 hover:text-white ${focusRing}`}
+            >
+              Register
             </Link>
           </p>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

@@ -1,86 +1,73 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 
+const EASE = "expo.out";
+
 export default function Loading({ onComplete }) {
   const loaderRef = useRef(null);
   const percentRef = useRef(null);
+  const onCompleteRef = useRef(onComplete);
   const [counter, setCounter] = useState(0);
 
+  // Keep the latest callback without restarting the animation when the parent re-renders.
   useEffect(() => {
-    let start = 0;
-    const duration = 2; 
+    onCompleteRef.current = onComplete;
+  }, [onComplete]);
+
+  useEffect(() => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const duration = reduce ? 0.4 : 2;
     let startTime = null;
+    let frame;
 
     function step(timestamp) {
       if (!startTime) startTime = timestamp;
       const progress = Math.min((timestamp - startTime) / (duration * 1000), 1);
       setCounter(Math.floor(progress * 100));
-      if (progress < 1) window.requestAnimationFrame(step);
+      if (progress < 1) frame = window.requestAnimationFrame(step);
     }
-    window.requestAnimationFrame(step);
+    frame = window.requestAnimationFrame(step);
 
-    const tl = gsap.timeline({
-      onComplete: () => {
-        gsap.to(loaderRef.current, {
-          y: "-100%",
-          duration: 1,
-          ease: "expo.inOut",
-          onComplete: onComplete,
-        });
-      },
-    });
+    const tl = gsap.timeline({ defaults: { ease: EASE } });
 
-    // Simple fade in and out
-    tl.fromTo(percentRef.current, 
-      { opacity: 0, y: 20 }, 
-      { opacity: 1, y: 0, duration: 0.8, ease: "power4.out" }
+    tl.fromTo(
+      percentRef.current,
+      { opacity: 0, y: 8 },
+      { opacity: 1, y: 0, duration: reduce ? 0.01 : 0.4 }
     )
-    .to(percentRef.current, {
-      opacity: 0,
-      y: -20,
-      delay: 1.2,
-      duration: 0.5
-    });
+      .to(percentRef.current, { opacity: 0, duration: reduce ? 0.01 : 0.3 }, duration)
+      .to(
+        loaderRef.current,
+        reduce
+          ? { autoAlpha: 0, duration: 0.01 }
+          : { yPercent: -100, duration: 0.8 }
+      )
+      .call(() => onCompleteRef.current?.());
 
-  }, [onComplete]);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      tl.kill();
+    };
+  }, []);
 
   return (
     <div
       ref={loaderRef}
-      className="fixed inset-0 w-full h-screen z-[9999] bg-[#080808] flex items-center justify-center overflow-hidden font-sans"
+      role="status"
+      aria-label="Loading"
+      className="fixed inset-0 z-[9999] bg-[#141415] flex items-center justify-center overflow-hidden font-sans"
     >
-      {/* Background Grid - Khub halka, texture hishebe */}
-      <div className="absolute inset-0 opacity-[0.03] pointer-events-none">
-        <div className="h-full w-[1px] bg-white absolute left-1/4" />
-        <div className="h-full w-[1px] bg-white absolute left-1/2" />
-        <div className="h-full w-[1px] bg-white absolute left-3/4" />
-      </div>
-
-      <div ref={percentRef} className="relative z-10 text-center">
-        {/* Progress Counter - Hero element */}
-        <div className="flex items-baseline gap-2">
-          <span className="text-[12vw] md:text-[8vw] font-black tracking-tighter text-white leading-none">
+      <div ref={percentRef} className="text-center">
+        <div className="flex items-baseline justify-center gap-2" aria-hidden="true">
+          <span className="humane-font min-w-[3ch] text-right text-[clamp(6rem,12vw,12rem)] leading-none tracking-[-0.03em] tabular-nums text-[#d0ff00]">
             {counter}
           </span>
-          <span className="text-4xl md:text-6xl font-light italic text-[#d0ff00]">
+          <span className="humane-font text-[clamp(2rem,4vw,4rem)] leading-none text-[#85858b]">
             %
           </span>
         </div>
 
-        {/* Status Line - Minimalist */}
-        <div className="mt-4 overflow-hidden">
-          <p className="text-[10px] uppercase tracking-[0.6em] text-gray-500 font-bold">
-            System. <span className="text-white">Loading</span>
-          </p>
-        </div>
-      </div>
-
-      {/* Bottom Right - Small Technical Detail */}
-      <div className="absolute bottom-10 right-10 flex items-center gap-4 opacity-20">
-        <span className="text-[8px] font-mono text-white tracking-widest uppercase">
-          Ver. 2.0.4 // Global
-        </span>
-        <div className="w-8 h-[1px] bg-white" />
+        <p className="mt-4 text-[13px] leading-5 text-[#85858b]">Loading</p>
       </div>
     </div>
   );
