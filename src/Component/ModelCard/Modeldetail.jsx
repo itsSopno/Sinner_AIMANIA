@@ -1,190 +1,191 @@
-import React, { useEffect, useRef, useContext, useState } from 'react';
+import { useEffect, useRef, useContext } from 'react';
 import gsap from 'gsap';
 import { useParams, Link } from 'react-router';
 import { AuthContext } from '../../Authcontext';
 import { toast } from "react-toastify";
 
+const focusRing =
+  'outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d0ff00]';
+
+const prefersReducedMotion = () =>
+  typeof window !== 'undefined' &&
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const formatDate = (value) => {
+  const d = new Date(value);
+  return Number.isNaN(d.getTime())
+    ? value
+    : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+};
+
 const ModelDetail = () => {
   const { id } = useParams();
   const { modelData, user, setModelData } = useContext(AuthContext);
-  const [model, setModel] = useState(null);
+  const model = modelData?.find((m) => m._id === id);
 
   const containerRef = useRef(null);
   const imgBoxRef = useRef(null);
   const contentRef = useRef(null);
-  const statsRef = useRef(null);
 
+  // One short fade and rise on load.
   useEffect(() => {
-    const foundModel = modelData.find((m) => m._id === id);
-    setModel(foundModel);
-  }, [id, modelData]);
+    if (!model || prefersReducedMotion()) return;
 
-  useEffect(() => {
-    if (!model) return;
+    const ctx = gsap.context(() => {
+      const items = [imgBoxRef.current, ...(contentRef.current?.children || [])].filter(Boolean);
+      gsap.from(items, {
+        opacity: 0,
+        y: 8,
+        duration: 0.4,
+        ease: 'expo.out',
+        stagger: 0.04,
+        clearProps: 'opacity,transform',
+      });
+    }, containerRef);
 
-    const tl = gsap.timeline({ defaults: { ease: "expo.out", duration: 1.2 } });
-
-    tl.fromTo(containerRef.current, { opacity: 0, scale: 0.95 }, { opacity: 1, scale: 1 })
-      .fromTo(imgBoxRef.current, { x: -50, opacity: 0 }, { x: 0, opacity: 1 }, "-=0.8")
-      .fromTo(contentRef.current.children, { y: 30, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.1 }, "-=1")
-      .fromTo(".stat-card", { scale: 0.8, opacity: 0 }, { scale: 1, opacity: 1, stagger: 0.1 }, "-=0.8");
-
+    return () => ctx.revert();
   }, [model]);
 
-  // Handlers (keep your logic as is)
-  const handlePurchase = async () => { 
-      if (!user) return toast.error("You need to login to purchase.");
-
+  // Handlers (logic unchanged)
+  const handlePurchase = async () => {
+    if (!user) return toast.error("You need to login to purchase.");
 
     const buyerInfo = {
-
       buyerEmail: user.email,
-
       buyerName: user.displayName || user.name,
-
       modelId: model._id,
-
       modelName: model.name,
-
       image: model.image,
-
       price: model.purchased || "Free",
-
     };
 
-
     try {
-
       const res = await fetch("https://server-3-smoky.vercel.app/buyerdata", {
-
         method: "POST",
-
         headers: { "Content-Type": "application/json" },
-
         body: JSON.stringify(buyerInfo),
-
       });
 
       const data = await res.json();
 
       if (data.success) {
-
         toast.success("Purchase successful!");
-
       } else {
-
         toast.error(data.message || "Purchase failed!");
-
       }
-
     } catch (err) {
-
       console.error(err);
-
       toast.error("Something went wrong while saving buyer data!");
-
-    } 
-   };
+    }
+  };
   const handleDelete = async (id) => { /* logic stays same */ };
 
-  if (!model) return <div className="h-screen flex items-center justify-center text-white">Loading Intelligence...</div>;
+  const secondaryBtn = `inline-flex items-center h-11 px-5 rounded-lg bg-white/[0.06] border border-white/[0.08] text-sm text-[#ededed] transition-colors duration-150 hover:bg-white/10 ${focusRing}`;
+
+  if (!model) {
+    const loaded = Array.isArray(modelData) && modelData.length > 0;
+    return (
+      <div className="min-h-screen bg-[#141415] text-[#ededed] pt-24 pb-20 flex flex-col items-center justify-center gap-4 text-center">
+        <p className="text-sm text-[#a1a1a6]">{loaded ? "Model not found" : "Loading"}</p>
+        {loaded && (
+          <Link to="/MODEL" className={secondaryBtn}>
+            Back to models
+          </Link>
+        )}
+      </div>
+    );
+  }
+
+  const specs = [
+    ['Author', model.createdBy],
+    ['Dataset', model.dataset || 'Not listed'],
+    ['Released', formatDate(model.createdAt)],
+  ];
 
   return (
-    <div className="min-h-screen  text-white py-24 px-6 md:px-12 flex items-center">
-      {/* Dynamic Background Glow */}
-      <div className="fixed top-0 left-0 w-full h-full pointer-events-none overflow-hidden z-0">
-        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-indigo-500/10 blur-[120px] rounded-full" />
-        <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-cyan-500/10 blur-[120px] rounded-full" />
-      </div>
-
-      <div ref={containerRef} className="max-w-7xl mx-auto w-full z-10">
+    <div className="min-h-screen bg-[#141415] text-[#ededed] py-24 px-6 md:px-12 flex items-center">
+      <div ref={containerRef} className="max-w-7xl mx-auto w-full">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-          
-          {/* Left: Image Showcase (4 cols) */}
-          <div ref={imgBoxRef} className="lg:col-span-5 sticky top-24">
-            <div className="relative group">
-              <div className="absolute -inset-1 bg-gradient-to-r from-indigo-500 to-cyan-500 rounded-[2.5rem] blur opacity-25 group-hover:opacity-50 transition duration-1000"></div>
-              <div className="relative bg-[#0a0c14] border border-white/10 rounded-[2.5rem] p-4 overflow-hidden shadow-2xl">
-                <img 
-                  src={model.image} 
-                  alt={model.name} 
-                  className="w-full aspect-square object-contain rounded-3xl group-hover:scale-105 transition-transform duration-700"
-                />
-              </div>
-            </div>
-            
-            {/* Quick Pricing Card below image */}
-            <div className="mt-6 p-6 bg-white/[0.03] border border-white/5 backdrop-blur-md rounded-3xl flex justify-between items-center">
-               <div>
-                  <p className="text-gray-400 text-xs uppercase tracking-widest">Pricing Model</p>
-                  <p className="text-2xl font-black text-cyan-400">{model.purchased || "Contact for Price"}</p>
-               </div>
-               <div className="h-10 w-px bg-white/10"></div>
-               <div className="text-right">
-                  <p className="text-gray-400 text-xs uppercase tracking-widest">Status</p>
-                  <p className="text-green-400 font-bold">Verified Model</p>
-               </div>
+          {/* Left: image */}
+          <div ref={imgBoxRef} className="lg:col-span-5 lg:sticky lg:top-24">
+            <div className="bg-[#19191b] border border-white/[0.08] rounded-2xl p-4">
+              <img
+                src={model.image}
+                alt={model.name}
+                className="w-full aspect-square object-contain rounded-xl bg-white/[0.04]"
+              />
             </div>
           </div>
 
-          {/* Right: Content & Info (7 cols) */}
+          {/* Right: content */}
           <div ref={contentRef} className="lg:col-span-7 space-y-8">
             <div>
-              <Link to="/MODEL" className="text-indigo-400 text-sm font-bold hover:text-indigo-300 flex items-center gap-2 mb-4 group">
-                <span className="group-hover:-translate-x-1 transition-transform">←</span> Back to Exploration
+              <Link
+                to="/MODEL"
+                className={`inline-block mb-6 rounded-sm text-sm text-[#a1a1a6] transition-colors duration-150 hover:text-[#ededed] ${focusRing}`}
+              >
+                Back to models
               </Link>
-              <h1 className="text-5xl md:text-7xl text-indigo-400 tracking-tighter mb-4 leading-none">
+              <h1 className="text-4xl md:text-6xl leading-[1.05] font-medium md:tracking-[-0.03em] mb-4">
                 {model.name}
               </h1>
-              <p className="text-xl text-indigo-400 font-medium tracking-wide">
-                Built with {model.framework}
-              </p>
+              <p className="text-lg text-[#a1a1a6]">Built with {model.framework}</p>
             </div>
 
-            <div className="space-y-4">
-               <h3 className="text-white/40 uppercase text-xs font-bold tracking-[0.2em]">Summary</h3>
-               <p className="text-gray-300 text-lg leading-relaxed max-w-2xl">
-                 {model.useCase}. {model.description}
-               </p>
+            <div className="space-y-4 max-w-2xl">
+              <p className="text-lg leading-7 text-[#ededed]">{model.useCase}</p>
+              {model.description && (
+                <p className="text-[15px] leading-6 text-[#a1a1a6]">{model.description}</p>
+              )}
             </div>
 
-            {/* Grid Stats */}
-            <div ref={statsRef} className="grid grid-cols-2 md:grid-cols-3 gap-4">
-              {[
-                { label: "Author", val: model.createdBy },
-                { label: "Dataset", val: model.dataset || "Confidential" },
-                { label: "Released", val: new Date(model.createdAt).toLocaleDateString() },
-              ].map((s, i) => (
-                <div key={i} className="stat-card p-4 bg-[#0f111a] border border-white/5 rounded-2xl">
-                  <p className="text-[10px] text-gray-500 uppercase font-bold mb-1">{s.label}</p>
-                  <p className="text-white font-medium truncate">{s.val}</p>
+            <dl className="grid grid-cols-[112px_1fr] border-t border-white/[0.08] text-sm max-w-2xl">
+              {specs.map(([label, value]) => (
+                <div key={label} className="contents">
+                  <dt className="py-2 text-[#85858b] border-b border-white/[0.08]">{label}</dt>
+                  <dd className="py-2 text-[#ededed] tabular-nums break-all border-b border-white/[0.08]">
+                    {value}
+                  </dd>
                 </div>
               ))}
-            </div>
+            </dl>
 
-            {/* Actions Bar */}
-            <div className="pt-8 border-t border-white/5 flex flex-wrap gap-4 items-center">
-              {user ? (
-                <button
-                  onClick={handlePurchase}
-                  className="px-10 py-4 bg-indigo-600 hover:bg-indigo-500 text-white font-black rounded-2xl shadow-[0_0_20px_rgba(79,70,229,0.4)] transition-all hover:-translate-y-1 active:scale-95"
-                >
-                  DEPOY & PURCHASE
-                </button>
-              ) : (
-                <div className="p-4 bg-red-500/10 border border-red-500/20 rounded-2xl text-red-400 text-sm font-bold">
-                  ⚠️ Authentication Required for Access
-                </div>
-              )}
+            <div className="flex flex-wrap gap-x-8 gap-y-4 items-center">
+              <div>
+                <p className="text-[13px] leading-5 text-[#85858b]">Price</p>
+                <p className="text-3xl leading-none font-medium tabular-nums">
+                  {model.purchased || "Contact for Price"}
+                </p>
+              </div>
 
-              {user && user.email === model.createdBy && (
-                <button
-                  onClick={() => handleDelete(model._id)}
-                  className="px-6 py-4 border border-red-500/30 text-red-500 hover:bg-red-500/10 font-bold rounded-2xl transition-all"
-                >
-                  Terminate Asset
-                </button>
-              )}
+              <div className="flex flex-wrap gap-3 items-center">
+                {user ? (
+                  <button
+                    type="button"
+                    onClick={handlePurchase}
+                    className={`h-11 px-5 rounded-lg bg-[#ededed] text-[#141415] text-sm font-medium transition-[color,background-color,transform] duration-150 hover:bg-white active:scale-[0.98] ${focusRing}`}
+                  >
+                    Purchase
+                  </button>
+                ) : (
+                  <Link
+                    to="/login"
+                    className={`inline-flex items-center h-11 px-5 rounded-lg bg-[#ededed] text-[#141415] text-sm font-medium transition-colors duration-150 hover:bg-white ${focusRing}`}
+                  >
+                    Log in to purchase
+                  </Link>
+                )}
+
+                {user && user.email === model.createdBy && (
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(model._id)}
+                    className={`h-11 px-5 rounded-lg border border-[#e5484d]/30 text-sm text-[#e5484d] transition-colors duration-150 hover:bg-[#e5484d]/10 ${focusRing}`}
+                  >
+                    Delete model
+                  </button>
+                )}
+              </div>
             </div>
           </div>
         </div>

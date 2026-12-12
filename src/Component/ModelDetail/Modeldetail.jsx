@@ -1,119 +1,142 @@
-import React, { useEffect, useRef, useContext } from 'react';
+import { useEffect, useRef, useContext } from 'react';
 import { useParams, Link } from 'react-router';
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { AuthContext } from '../../Authcontext';
 import './model.css';
 
-gsap.registerPlugin(ScrollTrigger);
+const focusRing =
+  'outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d0ff00]';
+
+const prefersReducedMotion = () =>
+  typeof window !== 'undefined' &&
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const formatDate = (value) => {
+  const d = new Date(value);
+  return Number.isNaN(d.getTime())
+    ? value
+    : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+};
 
 const ModelDetail = () => {
   const { id } = useParams();
   const { modelData } = useContext(AuthContext);
-  const model = modelData.find((m) => m._id === id);
+  const model = modelData?.find((m) => m._id === id);
 
   const sectionRef = useRef(null);
   const imageRef = useRef(null);
   const titleRef = useRef(null);
   const textRef = useRef(null);
+  const descRef = useRef(null);
   const listRef = useRef(null);
   const buttonsRef = useRef(null);
 
+  // One short fade and rise on load. No scroll-linked animation.
   useEffect(() => {
-    if (!sectionRef.current) return;
+    if (!model || prefersReducedMotion()) return;
 
-    const tl = gsap.timeline({
-      scrollTrigger: {
-        trigger: sectionRef.current,
-        start: 'top 85%',
-        end: 'bottom 20%',
-        scrub: 1,
-        toggleActions: 'play none none reverse',
-      },
-      defaults: { ease: 'power3.out' },
-    });
+    const ctx = gsap.context(() => {
+      const items = [
+        imageRef.current,
+        titleRef.current,
+        textRef.current,
+        descRef.current,
+        listRef.current,
+        buttonsRef.current,
+      ].filter(Boolean);
 
-    tl.from(sectionRef.current, { opacity: 0, duration: 0.5 })
-      .from(imageRef.current, {
-        y: 80,
-        scale: 1.1,
+      gsap.from(items, {
         opacity: 0,
-        duration: 1.2,
-        ease: 'power4.out',
-      })
-      .from(titleRef.current, { y: 40, opacity: 0, duration: 0.8 }, '-=0.6')
-      .from(textRef.current, { y: 40, opacity: 0, duration: 0.6 }, '-=0.5')
-      .from(listRef.current.children, {
-        y: 20,
-        opacity: 0,
-        stagger: 0.15,
+        y: 8,
         duration: 0.4,
-      })
-      .from(buttonsRef.current.children, {
-        y: 20,
-        opacity: 0,
-        stagger: 0.1,
-        duration: 0.4,
+        ease: 'expo.out',
+        stagger: 0.04,
+        clearProps: 'opacity,transform',
       });
-  }, []);
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, [model]);
+
+  const secondaryBtn = `inline-flex items-center h-11 px-5 rounded-lg bg-white/[0.06] border border-white/[0.08] text-sm text-[#ededed] transition-colors duration-150 hover:bg-white/10 ${focusRing}`;
 
   if (!model) {
     return (
-      <div className="text-center text-white p-10">
-        <h2>Model not found!</h2>
-        <Link to="/MODEL" className="text-blue-400 underline mt-4 inline-block">
-          ← Back to all models
+      <section className="min-h-screen bg-[#141415] text-[#ededed] pt-24 pb-20 flex flex-col items-center justify-center gap-4 text-center">
+        <h1 className="text-lg font-medium">Model not found</h1>
+        <Link to="/MODEL" className={secondaryBtn}>
+          Back to models
         </Link>
-      </div>
+      </section>
     );
   }
+
+  const specs = [
+    ['Framework', model.framework],
+    ['Created by', model.createdBy],
+    ['Dataset', model.dataset],
+    ['Date', formatDate(model.createdAt)],
+    ['Price', model.purchased],
+  ];
 
   return (
     <section
       ref={sectionRef}
-      className="min-h-screen py-20 bg-[#0f150c] flex items-center justify-center"
+      className="min-h-screen bg-[#141415] text-[#ededed] pt-24 pb-20 px-6 flex items-center justify-center"
     >
-      <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-10 bg-black/40 backdrop-blur-md border border-green-800 rounded-2xl shadow-2xl overflow-hidden p-6">
-        <div className="flex items-center justify-center bg-gray-100/5 rounded-xl">
+      <div className="w-full max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-10 bg-[#19191b] border border-white/[0.08] rounded-2xl p-6">
+        <div
+          ref={imageRef}
+          className="aspect-square w-full flex items-center justify-center rounded-lg bg-white/[0.04]"
+        >
           <img
-            ref={imageRef}
             src={model.image}
             alt={model.name}
-            className="object-contain w-full h-[400px] rounded-lg"
+            className="object-contain w-full h-full p-6"
           />
         </div>
 
-        <div className="flex flex-col justify-center text-gray-300 p-4">
-          <h2
+        <div className="flex flex-col justify-center py-2">
+          <h1
             ref={titleRef}
-            className="text-4xl md:text-5xl font-bold text-green-400 mb-4"
+            className="text-4xl md:text-5xl leading-[1.1] font-medium md:tracking-[-0.02em] mb-4"
           >
             {model.name}
-          </h2>
+          </h1>
 
-          <p ref={textRef} className="text-gray-400 mb-4 text-lg">
+          <p ref={textRef} className="text-lg leading-7 text-[#a1a1a6] mb-4">
             {model.useCase}
           </p>
 
-          <p className="text-gray-500 mb-6">{model.description}</p>
+          {model.description && (
+            <p ref={descRef} className="text-[15px] leading-6 text-[#a1a1a6] mb-8">
+              {model.description}
+            </p>
+          )}
 
-          <ul ref={listRef} className="list-disc pl-6 space-y-2 text-gray-400">
-            <li>Framework: {model.framework}</li>
-            <li>Created By: {model.createdBy}</li>
-            <li>Dataset: {model.dataset}</li>
-            <li>Date: {model.createdAt}</li>
-            <li>Price: {model.purchased}</li>
-          </ul>
+          <dl
+            ref={listRef}
+            className="grid grid-cols-[112px_1fr] border-t border-white/[0.08] text-sm"
+          >
+            {specs.map(([label, value]) => (
+              <div key={label} className="contents">
+                <dt className="py-2 text-[#85858b] border-b border-white/[0.08]">{label}</dt>
+                <dd className="py-2 text-[#ededed] tabular-nums border-b border-white/[0.08]">
+                  {value}
+                </dd>
+              </div>
+            ))}
+          </dl>
 
-          <div ref={buttonsRef} className="mt-8 flex gap-4">
-            <button className="px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-all duration-300 hover:scale-105">
+          <div ref={buttonsRef} className="mt-8 flex gap-3">
+            <button
+              type="button"
+              className={`h-11 px-5 rounded-lg bg-[#ededed] text-[#141415] text-sm font-medium transition-[color,background-color,transform] duration-150 hover:bg-white active:scale-[0.98] ${focusRing}`}
+            >
               Purchase
             </button>
-            <Link
-              to="/MODEL"
-              className="px-6 py-3 bg-gray-700 text-white rounded-lg hover:bg-gray-600 transition-all duration-300 hover:scale-105"
-            >
-              ← Back to Models
+            <Link to="/MODEL" className={secondaryBtn}>
+              Back to models
             </Link>
           </div>
         </div>

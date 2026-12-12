@@ -78,7 +78,7 @@ const Footer = () => {
             </Link>
           </div>
 
-          <div>© {new Date().getFullYear()} MISTI ALUUU NEXUS</div>
+          <div>© {new Date().getFullYear()} STUDIO SINNERS PRESNTING</div>
         </div>
       </div>
     </footer>
