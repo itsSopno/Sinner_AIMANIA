@@ -1,111 +1,83 @@
+// Redesigned with unslop by Damir Sokolovsky (@heydamir), CC BY 4.0
 import React from 'react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 
-const KymaHero = () => {
-  const fadeInUp = {
-    initial: { opacity: 0, y: 20 },
-    animate: { opacity: 1, y: 0 },
-    transition: { duration: 0.6, ease: "easeOut" }
-  };
+// Example data for illustration. Replace with tasks Kyma really automates.
+const jobs = [
+  { time: '02:00', task: 'Sorted new support emails', result: '128 emails' },
+  { time: '02:14', task: 'Matched invoices to payments', result: '46 invoices' },
+  { time: '02:31', task: 'Updated customer records', result: '212 records' },
+  { time: '03:05', task: 'Drafted follow-up replies', result: '37 drafts' },
+  { time: '06:00', task: 'Sent the daily summary', result: '1 report' },
+];
 
-  const staggerContainer = {
-    animate: { transition: { staggerChildren: 0.1 } }
-  };
+const KymaHeroLight = ({ onSeeHow }) => {
+  const reduceMotion = useReducedMotion();
 
   return (
-    <div className="relative min-h-screen bg-[#0a0a0a] text-white font-sans overflow-hidden p-6 md:p-12 pt-24 md:pt-32">
-      
-      {/* Background Grid Lines */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="h-full w-px bg-white/10 absolute left-1/4" />
-        <div className="h-full w-px bg-white/10 absolute left-1/2" />
-        <div className="h-full w-px bg-white/10 absolute left-3/4" />
-        <div className="w-full h-px bg-white/10 absolute top-1/4" />
-      </div>
+    <section className="min-h-screen bg-[#f6f5ef] px-6 py-16 font-sans text-[#171714] md:px-8 md:py-24">
+      <motion.div
+        className="mx-auto max-w-6xl"
+        initial={{ opacity: 0, y: reduceMotion ? 0 : 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, ease: [0.2, 0, 0, 1] }}
+      >
+        <div className="grid grid-cols-1 items-end gap-8 lg:grid-cols-[3fr_2fr] lg:gap-16">
+          <h1 className="text-4xl font-medium leading-[1.15] tracking-tight md:text-6xl">
+            Custom AI systems that handle your{' '}
+            <span className="whitespace-nowrap bg-[#c1ff00] px-1">repetitive work</span>
+          </h1>
 
-      {/* Main Content */}
-      <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
-        
-        {/* Left Column: Text Content */}
-        <motion.div 
-          className="lg:col-span-8 "
-          variants={staggerContainer}
-          initial="initial"
-          animate="animate"
-        >
-          <motion.p variants={fadeInUp} className="text-[#c1ff00] text-xs font-bold uppercase mb-4 tracking-widest">
-            [01] Eliminate your bottleneck
-          </motion.p>
-          
-          <motion.h1 variants={fadeInUp} className="text-5xl md:text-8xl font-black leading-[0.9] tracking-tight mb-8">
-           BOOST YOUR SPEED<span className="text-[#c1ff00]">[10X]</span><br />
-USING AI & VIBE COODING TOOLS TO MAXIMIZE YOUR PRODUCTIVITY <span className='text-[#c1ff00]'>[100x]</span>.
-{/* SCALE YOUR OPERATIONS <span className="text-[#c1ff00]">[10X]</span><br /> WITHOUT HIRING <span className="text-[#c1ff00]">[100]</span> PEOPLE. */}
-          </motion.h1>
-
-          <motion.p variants={fadeInUp} className="max-w-md text-gray-400 text-lg mb-10 leading-relaxed">
-            We build <span className="text-white">custom AI systems</span> that handle your repetitive work, 
-            so you can focus on growth, not grunt work.
-          </motion.p>
-
-          <motion.button 
-            variants={fadeInUp}
-            whileHover={{ scale: 1.02 }}
-            className="flex items-center gap-12 border border-white/20 p-4 pl-6 group hover:bg-[#c1ff00] hover:text-black transition-colors"
-          >
-            <span className="text-xs font-bold uppercase tracking-widest">See how it works</span>
-            <div className="w-2 h-2 bg-[#c1ff00] group-hover:bg-black" />
-          </motion.button>
-        </motion.div>
-
-        {/* Right Column: Floating Image/Video Card */}
-        <motion.div 
-          className="lg:col-span-4 relative"
-          initial={{ opacity: 0, x: 50 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.8, delay: 0.4 }}
-        >
-          <div className="border border-white/10 p-4 bg-white/5 backdrop-blur-sm">
-            <p className="text-[9px] uppercase tracking-tighter mb-4 opacity-70">
-              What used to take 6 hours now runs <br /> 
-              automatically without human oversight.
+          <div>
+            <p className="max-w-md text-lg leading-relaxed text-[#55544d]">
+              Spend your time on growth while the routine tasks run automatically
             </p>
-            <div className="aspect-[4/5] bg-gray-800 relative overflow-hidden group">
-              <img 
-                src="https://i.pinimg.com/1200x/09/e4/0a/09e40a3f556058ae2f57ba22bce36f12.jpg" 
-                alt="AI Robot" 
-                className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700"
-              />
-              <div className="absolute bottom-4 left-4 flex items-center gap-3">
-                <div className="w-8 h-8 rounded-full bg-[#c1ff00] flex items-center justify-center">
-                  <div className="w-0 h-0 border-t-[4px] border-t-transparent border-l-[6px] border-l-black border-b-[4px] border-b-transparent ml-0.5" />
-                </div>
-                <span className="text-[10px] font-bold uppercase tracking-widest">Live Automation</span>
-              </div>
-              <span className="absolute bottom-4 right-4 text-[10px] opacity-50">2026</span>
-            </div>
+            <button
+              type="button"
+              onClick={onSeeHow}
+              className="mt-6 h-12 rounded-lg bg-[#171714] px-6 text-sm font-medium text-[#f6f5ef] transition-[background-color,transform] duration-150 hover:bg-[#33332e] active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171714]"
+            >
+              See how it works
+            </button>
+            <p className="mt-6 text-sm text-[#66655d]">
+              Trusted by <span className="tabular-nums text-[#171714]">50+</span> companies
+            </p>
           </div>
-        </motion.div>
-      </div>
-
-      {/* Bottom Branding / Social Proof */}
-      <div className="mt-20 md:mt-0 md:absolute md:bottom-12 md:left-12 z-10 flex flex-col gap-2">
-        <div className="flex -space-x-2">
-          {[1,2,3,4].map(i => (
-            <div key={i} className="w-8 h-8 rounded-full border-2 border-black bg-gray-700 overflow-hidden">
-                <img src={`https://i.pravatar.cc/100?img=${i}`} alt="user" className="w-full h-full object-cover" />
-            </div>
-          ))}
         </div>
-        <p className="text-[10px] font-bold uppercase tracking-widest opacity-70">Trusted by 50+ Companies</p>
-      </div>
 
-      {/* Large Watermark Background Text */}
-      <div className="absolute -bottom-20 left-0 text-[25vw] font-black text-white/[0.03] pointer-events-none select-none tracking-tighter">
-        KYMA
-      </div>
-    </div>
+        <figure className="mt-16 rounded-xl border border-[#171714]/10 bg-white shadow-sm">
+          <div className="flex items-center justify-between gap-4 border-b border-[#171714] px-6 py-4">
+            <span className="font-medium">Overnight run</span>
+            <span className="text-xs text-[#66655d]">Example data</span>
+          </div>
+
+          <ul className="px-6">
+            {jobs.map((job) => (
+              <li
+                key={job.time}
+                className="grid grid-cols-[48px_1fr_12px] items-center gap-x-4 border-b border-[#171714]/10 py-4 last:border-b-0 sm:grid-cols-[64px_1fr_auto_12px]"
+              >
+                <span className="font-mono text-xs tabular-nums text-[#66655d]">{job.time}</span>
+                <span className="text-sm md:text-base">{job.task}</span>
+                <span className="col-start-2 row-start-2 font-mono text-xs tabular-nums text-[#66655d] sm:col-start-3 sm:row-start-1 sm:text-right">
+                  {job.result}
+                </span>
+                <span
+                  role="img"
+                  aria-label="Done"
+                  className="col-start-3 row-start-1 h-3 w-3 border border-[#171714]/20 bg-[#c1ff00] sm:col-start-4"
+                />
+              </li>
+            ))}
+          </ul>
+
+          <figcaption className="border-t border-[#171714] px-6 py-4 text-sm">
+            Work that used to take <span className="font-medium tabular-nums">6 hours</span> now runs automatically
+          </figcaption>
+        </figure>
+      </motion.div>
+    </section>
   );
 };
 
-export default KymaHero;
+export default KymaHeroLight;

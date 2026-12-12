@@ -1,72 +1,72 @@
+// Redesigned with unslop by Damir Sokolovsky (@heydamir), CC BY 4.0
 import React from 'react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
+
+const milestones = [
+  { year: '1958', name: 'Perceptron', note: "Frank Rosenblatt's early neural network that learned from examples" },
+  { year: '1966', name: 'ELIZA', note: "Joseph Weizenbaum's program that held typed conversations by matching patterns" },
+  { year: '2012', name: 'AlexNet', note: "A deep neural network that won the ImageNet image recognition contest by a wide margin" },
+  { year: '2017', name: 'Transformer', note: "The design behind most of today’s large language models" },
+  { year: '2022', name: 'ChatGPT', note: "OpenAI’s chat assistant, which brought language models to a wide public" },
+];
 
 const HistorySection = () => {
-  const fadeInUp = {
-    initial: { opacity: 0, y: 30 },
-    whileInView: { opacity: 1, y: 0 },
-    viewport: { once: true },
-    transition: { duration: 0.8, ease: [0.215, 0.61, 0.355, 1] }
-  };
+  const reduceMotion = useReducedMotion();
 
   return (
-    <section className="relative w-full min-h-screen bg-[#f4f4e8] text-black overflow-hidden border-t border-white/10 px-6 md:px-12 py-24 md:py-32 flex flex-col justify-center">
-      
-      {/* Structural Grid Lines - KYMA Style */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="h-full w-[1px] bg-black/5 absolute left-[10%] md:left-1/4" />
-        <div className="h-full w-[1px] bg-black/5 absolute left-1/2" />
-        <div className="h-full w-[1px] bg-black/5 absolute left-[90%] md:left-3/4" />
-        <div className="w-full h-[1px] bg-black/5 absolute top-1/2" />
-      </div>
-
-      {/* Large Background Watermark */}
-      <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-[30vw] font-black text-white/[0.02] pointer-events-none select-none italic tracking-tighter">
-        01
-      </span>
-
-      <div className="relative z-10 max-w-[1400px] mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-12 items-start md:items-center">
-        
-        {/* Left Side: Headline */}
-        <motion.div 
-          className="lg:col-span-7"
-          {...fadeInUp}
-        >
-          <div className="flex items-center gap-3 mb-6">
-            <span className="text-[#c3fb12] font-mono text-sm font-bold">[SECTION]</span>
-            <div className="h-[1px] w-12 bg-[#c3fb12]/30" />
-          </div>
-          
-          <h2 className="text-4xl md:text-[8vw] font-black leading-[0.85] tracking-tighter uppercase">
-            HISTORY OF <br /> 
-            <span className="text-[#c3fb12] italic humane-font">AI MODELS.</span>
+    <section className="bg-[#f4f4e8] px-6 py-16 font-sans text-[#171714] md:px-8 md:py-24">
+      <motion.div
+        className="mx-auto max-w-6xl"
+        initial={{ opacity: 0, y: reduceMotion ? 0 : 8 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.4, ease: [0.2, 0, 0, 1] }}
+      >
+        <div className="grid grid-cols-1 items-end gap-8 lg:grid-cols-2 lg:gap-16">
+          <h2 className="text-4xl font-medium leading-[1.15] tracking-tight md:text-6xl">
+            History of{' '}
+            <span className="whitespace-nowrap bg-[#c3fb12] px-1">AI models</span>
           </h2>
-        </motion.div>
 
-        {/* Right Side: Description */}
-        <motion.div 
-          className="lg:col-span-5 lg:pl-12 border-l-0 md:border-l border-white/10"
-          {...fadeInUp}
-          transition={{ ...fadeInUp.transition, delay: 0.2 }}
-        >
-          <p className="text-lg md:text-xl text-gray-400 leading-relaxed font-medium uppercase tracking-tight">
-            Artificial Intelligence (AI) is the creation of machines that can <span className="text-white font-bold">think, learn, and make decisions</span> like humans. 
-          </p>
-          
-          <p className="mt-6 text-sm text-gray-500 leading-relaxed uppercase tracking-widest font-bold">
-            Early AI focused on problem-solving and logical reasoning, now evolving toward advanced human-like intelligence.
-          </p>
-
-          {/* Minimalist Tech Element */}
-          <div className="mt-10 flex items-center gap-4">
-            <div className="w-12 h-12 rounded-full border border-white/20 flex items-center justify-center group cursor-pointer hover:bg-[#c3fb12] transition-colors duration-500">
-               <div className="w-0 h-0 border-t-[4px] border-t-transparent border-l-[7px] border-l-white group-hover:border-l-black border-b-[4px] border-b-transparent ml-1" />
-            </div>
-            <span className="text-[10px] font-black uppercase tracking-[0.3em]">Explore Timeline</span>
+          <div>
+            <p className="max-w-lg text-lg leading-relaxed">
+              Artificial intelligence (AI) is the creation of machines that can think, learn, and make decisions like humans
+            </p>
+            <p className="mt-4 max-w-lg leading-relaxed text-[#55544d]">
+              Early AI focused on problem-solving and logical reasoning, now evolving toward advanced human-like intelligence
+            </p>
+            <a
+              href="#ai-timeline"
+              className="mt-6 inline-flex h-12 items-center rounded-lg bg-[#171714] px-6 text-sm font-medium text-[#f4f4e8] transition-colors duration-150 hover:bg-[#33332e] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171714]"
+            >
+              Explore timeline
+            </a>
           </div>
-        </motion.div>
-      </div>
-      
+        </div>
+
+        <ol
+          id="ai-timeline"
+          className="mt-16 grid scroll-mt-24 grid-cols-1 border-t border-[#171714] lg:grid-cols-5 lg:gap-6"
+        >
+          {milestones.map((item) => (
+            <li
+              key={item.year}
+              className="relative border-b border-[#171714]/10 py-6 lg:border-b-0"
+            >
+              <span
+                aria-hidden="true"
+                className="absolute -top-1.5 left-0 hidden h-3 w-3 border border-[#171714] bg-[#c3fb12] lg:block"
+              />
+              <div className="flex items-center gap-3">
+                <span aria-hidden="true" className="h-3 w-3 border border-[#171714] bg-[#c3fb12] lg:hidden" />
+                <span className="font-mono text-sm tabular-nums text-[#55544d]">{item.year}</span>
+              </div>
+              <h3 className="mt-3 text-xl font-medium">{item.name}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-[#55544d]">{item.note}</p>
+            </li>
+          ))}
+        </ol>
+      </motion.div>
     </section>
   );
 };

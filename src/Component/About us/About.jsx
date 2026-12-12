@@ -1,79 +1,75 @@
+// Redesigned with unslop by Damir Sokolovsky (@heydamir), CC BY 4.0
 import React from 'react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
+import supportFlow from './support-flow.svg';
+
+// Sample content. Keep the "Example" label until a real customer
+// has agreed to these details and the figures can be backed up.
+const metrics = [
+  ['62%', 'Lower support costs'],
+  ['3x', 'Faster ticket resolution'],
+  ['87%', 'Less time spent on support'],
+];
+
+const details = [
+  ['Industry', 'Enterprise software'],
+  ['Company size', '450 employees'],
+  ['Automation timeline', '2 months'],
+];
 
 const KymaCaseStudy = () => {
+  const reduceMotion = useReducedMotion();
+
   return (
-    <section className="relative w-full min-h-screen bg-[#f4f4e8] text-black overflow-hidden flex flex-col lg:flex-row border-t border-white/10">
-      
-      {/* LEFT CONTENT: Data & Story */}
-      <div className="flex-1 p-8 md:p-16 flex flex-col justify-between relative border-r border-white/10">
-        
-        {/* Top Meta */}
-        <div className="flex justify-between items-start mb-12">
-          <div className="flex items-center gap-3">
-            <span className="text-[#d0ff00] font-mono text-xs font-bold uppercase tracking-[0.2em]">
-              [ 05 ] Featured Customer Story _
-            </span>
+    <section className="bg-[#f4f4e8] px-6 py-16 font-sans text-[#171714] md:px-8 md:py-24">
+      <motion.div
+        className="mx-auto max-w-6xl"
+        initial={{ opacity: 0, y: reduceMotion ? 0 : 8 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.4, ease: [0.2, 0, 0, 1] }}
+      >
+        <p className="border-b border-[#171714] pb-4 text-sm">
+          Example case study with a fictional company and sample figures
+        </p>
+
+        <div className="mt-12 grid grid-cols-1 items-center gap-12 lg:grid-cols-2 lg:gap-16">
+          <div>
+            <h2 className="text-4xl font-medium leading-[1.15] tracking-tight md:text-5xl">
+              How Example Co. could cut support costs by{' '}
+              <span className="whitespace-nowrap bg-[#c3fb12] px-1">62%</span>
+            </h2>
+
+            <dl className="mt-8 border-t border-[#171714]">
+              {details.map(([term, value]) => (
+                <div key={term} className="flex justify-between gap-4 border-b border-[#171714]/10 py-4">
+                  <dt className="text-[#55544d]">{term}</dt>
+                  <dd className="text-right">{value}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
-          <span className="text-gray-600 font-mono text-[10px] uppercase">Dec 1, 2025</span>
+
+          <figure className="rounded-xl border border-[#171714]/10 bg-white p-6">
+            <img
+              src={supportFlow}
+              alt="New support tickets go to automation, which resolves most and passes the rest to a person"
+              className="mx-auto h-auto w-full max-w-md"
+              width="480"
+              height="560"
+            />
+          </figure>
         </div>
 
-        {/* Main Headline - Compressed & Heavy */}
-        <h2 className="text-4xl md:text-[5.5vw] font-black leading-[0.9] tracking-tighter uppercase mb-16">
-       How Boltshift cut support costs by <span className="text-[#d0ff00]">62%</span> and 3x'd response speed — powered by tech used by <span className="text-[#d0ff00]">1B+ people</span> worldwide.
-        </h2>
-
-        {/* Technical Data Table */}
-        <div className="border-t border-black/10 mt-auto">
-          {[
-            { label: "Industry", value: "Enterprise Software" },
-            { label: "Company Size", value: "450 Employees" },
-            { label: "Automation Timeline", value: "2 Months" }
-          ].map((row, i) => (
-            <div key={i} className="grid grid-cols-2 py-4 border-b border-black/5 items-center">
-              <span className="text-[10px] font-bold text-gray-500 uppercase tracking-widest flex items-center gap-2">
-                <div className="w-1 h-1 bg-gray-700 rounded-full" /> {row.label}
-              </span>
-              <span className="text-[11px] font-black uppercase tracking-tight text-black">{row.value}</span>
+        <dl className="mt-16 grid grid-cols-1 gap-8 border-t border-[#171714] pt-8 sm:grid-cols-3">
+          {metrics.map(([figure, label]) => (
+            <div key={label} className="flex flex-col-reverse">
+              <dt className="mt-2 text-[#55544d]">{label}</dt>
+              <dd className="text-6xl font-medium tabular-nums tracking-tight md:text-7xl">{figure}</dd>
             </div>
           ))}
-        </div>
-
-        {/* Big Metrics Grid */}
-        <div className="grid grid-cols-2 mt-12 gap-px bg-black/50 border border-black/100">
-          <div className="bg-[#080808] p-10">
-            <div className="text-7xl font-black tracking-tighter text-white">87%</div>
-            <div className="text-[9px] font-bold text-gray-500 uppercase tracking-[0.3em] mt-4">Time Saved on Support</div>
-          </div>
-          <div className="bg-[#080808] p-10">
-            <div className="text-7xl font-black tracking-tighter text-white">3X</div>
-            <div className="text-[9px] font-bold text-gray-500 uppercase tracking-[0.3em] mt-4">Ticket Resolution Speed</div>
-          </div>
-        </div>
-      </div>
-
-      {/* RIGHT CONTENT: Immersive Visual */}
-      <div className="flex-1 relative min-h-[500px] lg:min-h-screen">
-        <img 
-          src="https://i.pinimg.com/1200x/13/9f/77/139f7748673ccfb92e22dd38bae68f8d.jpg" 
-          alt="AI Visualization" 
-          className="absolute inset-0 w-full h-full object-cover  brightness-50"
-        />
-        {/* Neon Glow Overlay */}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#080808] via-transparent to-transparent opacity-60" />
-        
-        {/* Floating Technical UI */}
-        <div className="absolute bottom-12 right-12 text-right">
-            <div className="inline-block border border-[#d0ff00] p-1 mb-4">
-                <div className="bg-[#d0ff00] text-black text-[10px] font-black px-4 py-1 uppercase tracking-widest">
-                    Active System
-                </div>
-            </div>
-            <p className="text-white/30 font-mono text-[9px] uppercase tracking-widest">
-                Node ID: 882-KYMA
-            </p>
-        </div>
-      </div>
+        </dl>
+      </motion.div>
     </section>
   );
 };

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 560" font-family="Inter, system-ui, sans-serif" font-size="18" fill="#171714">
+  <g text-anchor="middle">
+    <text x="240" y="36">New tickets</text>
+  </g>
+  <rect x="48" y="56" width="120" height="48" rx="8" fill="#fff" stroke="#171714" stroke-opacity=".2"/>
+  <rect x="88" y="72" width="64" height="4" rx="2" fill="#171714"/>
+  <rect x="88" y="84" width="48" height="4" rx="2" fill="#171714" fill-opacity=".25"/>
+  <rect x="64" y="74" width="12" height="12" fill="none" stroke="#171714"/>
+  <rect x="180" y="56" width="120" height="48" rx="8" fill="#fff" stroke="#171714" stroke-opacity=".2"/>
+  <rect x="220" y="72" width="64" height="4" rx="2" fill="#171714"/>
+  <rect x="220" y="84" width="48" height="4" rx="2" fill="#171714" fill-opacity=".25"/>
+  <rect x="196" y="74" width="12" height="12" fill="none" stroke="#171714"/>
+  <rect x="312" y="56" width="120" height="48" rx="8" fill="#fff" stroke="#171714" stroke-opacity=".2"/>
+  <rect x="352" y="72" width="64" height="4" rx="2" fill="#171714"/>
+  <rect x="352" y="84" width="48" height="4" rx="2" fill="#171714" fill-opacity=".25"/>
+  <rect x="328" y="74" width="12" height="12" fill="none" stroke="#171714"/>
+  <g fill="none" stroke="#171714" stroke-width="1.5">
+    <path d="M108 104V144H372V104M240 104V200"/>
+    <path d="M240 272V312M128 344V312H352V344"/>
+  </g>
+  <rect x="140" y="200" width="200" height="72" rx="12" fill="#171714"/>
+  <rect x="164" y="230" width="12" height="12" fill="#c3fb12"/>
+  <text x="192" y="242" fill="#f4f4e8">Automation</text>
+  <g text-anchor="middle">
+    <text x="128" y="372">Resolved</text>
+    <text x="352" y="372">Needs a person</text>
+  </g>
+  <rect x="48" y="392" width="160" height="48" rx="8" fill="#fff" stroke="#171714" stroke-opacity=".2"/>
+  <rect x="88" y="408" width="104" height="4" rx="2" fill="#171714"/>
+  <rect x="88" y="420" width="88" height="4" rx="2" fill="#171714" fill-opacity=".25"/>
+  <rect x="64" y="410" width="12" height="12" fill="#c3fb12" stroke="#171714"/>
+  <rect x="48" y="448" width="160" height="48" rx="8" fill="#fff" stroke="#171714" stroke-opacity=".2"/>
+  <rect x="88" y="464" width="104" height="4" rx="2" fill="#171714"/>
+  <rect x="88" y="476" width="88" height="4" rx="2" fill="#171714" fill-opacity=".25"/>
+  <rect x="64" y="466" width="12" height="12" fill="#c3fb12" stroke="#171714"/>
+  <rect x="48" y="504" width="160" height="48" rx="8" fill="#fff" stroke="#171714" stroke-opacity=".2"/>
+  <rect x="88" y="520" width="104" height="4" rx="2" fill="#171714"/>
+  <rect x="88" y="532" width="88" height="4" rx="2" fill="#171714" fill-opacity=".25"/>
+  <rect x="64" y="522" width="12" height="12" fill="#c3fb12" stroke="#171714"/>
+  <rect x="272" y="392" width="160" height="48" rx="8" fill="#fff" stroke="#171714" stroke-opacity=".2"/>
+  <rect x="312" y="408" width="104" height="4" rx="2" fill="#171714"/>
+  <rect x="312" y="420" width="88" height="4" rx="2" fill="#171714" fill-opacity=".25"/>
+  <rect x="288" y="410" width="12" height="12" fill="none" stroke="#171714"/>
+</svg>
+
